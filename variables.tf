@@ -63,6 +63,10 @@ Optional:
         - apply_on (required)
     - tenancy_config (block):
         - tenant_isolation_mode (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
     - tracing_config (block):
         - mode (required)
     - vpc_config (block):
@@ -74,32 +78,32 @@ EOT
   type = map(object({
     function_name                        = string
     role                                 = string
-    tags_all                             = optional(map(string))
-    tags                                 = optional(map(string))
-    source_kms_key_arn                   = optional(string)
-    source_code_hash                     = optional(string)
-    skip_destroy                         = optional(bool)
-    s3_object_version                    = optional(string)
-    s3_key                               = optional(string)
-    s3_bucket                            = optional(string)
-    runtime                              = optional(string)
-    reserved_concurrent_executions       = optional(number)
-    replacement_security_group_ids       = optional(set(string))
-    replace_security_groups_on_destroy   = optional(bool)
-    region                               = optional(string)
-    publish_to                           = optional(string)
-    publish                              = optional(bool)
-    package_type                         = optional(string)
-    memory_size                          = optional(number)
-    layers                               = optional(list(string))
-    kms_key_arn                          = optional(string)
-    image_uri                            = optional(string)
-    handler                              = optional(string)
-    filename                             = optional(string)
-    description                          = optional(string)
-    code_signing_config_arn              = optional(string)
-    code_sha256                          = optional(string)
     architectures                        = optional(list(string))
+    code_sha256                          = optional(string)
+    code_signing_config_arn              = optional(string)
+    description                          = optional(string)
+    filename                             = optional(string)
+    handler                              = optional(string)
+    image_uri                            = optional(string)
+    kms_key_arn                          = optional(string)
+    layers                               = optional(list(string))
+    memory_size                          = optional(number)
+    package_type                         = optional(string)
+    publish                              = optional(bool)
+    publish_to                           = optional(string)
+    region                               = optional(string)
+    replace_security_groups_on_destroy   = optional(bool)
+    replacement_security_group_ids       = optional(set(string))
+    reserved_concurrent_executions       = optional(number)
+    runtime                              = optional(string)
+    s3_bucket                            = optional(string)
+    s3_key                               = optional(string)
+    s3_object_version                    = optional(string)
+    skip_destroy                         = optional(bool)
+    source_code_hash                     = optional(string)
+    source_kms_key_arn                   = optional(string)
+    tags                                 = optional(map(string))
+    tags_all                             = optional(map(string))
     timeout                              = optional(number)
     use_resource_timeout_for_propagation = optional(bool)
     capacity_provider_config = optional(object({
@@ -143,6 +147,11 @@ EOT
     tenancy_config = optional(object({
       tenant_isolation_mode = string
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
     tracing_config = optional(object({
       mode = string
     }))
@@ -171,10 +180,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lambda_functions : (
+        (length(v.function_name) >= 1 && length(v.function_name) <= 140)
+      )
+    ])
+    error_message = "all of: must be between 1 and 140 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lambda_functions : (
         v.handler == null || (length(v.handler) >= 1 && length(v.handler) <= 128)
       )
     ])
     error_message = "must be between 1 and 128 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lambda_functions : (
+        v.logging_config == null || (v.logging_config.log_group == null || ((can(regex("^[0-9A-Za-z_./#-]+$", v.logging_config.log_group))) && (length(v.logging_config.log_group) >= 1 && length(v.logging_config.log_group) <= 512)))
+      )
+    ])
+    error_message = "all of: must match ^[0-9A-Za-z_./#-]+$; must be between 1 and 512 characters"
   }
   validation {
     condition = alltrue([
@@ -192,6 +217,6 @@ EOT
     ])
     error_message = "must be at least -1"
   }
-  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 21 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

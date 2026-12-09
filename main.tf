@@ -3,32 +3,32 @@ resource "aws_lambda_function" "lambda_functions" {
 
   function_name                        = each.value.function_name
   role                                 = each.value.role
-  tags_all                             = each.value.tags_all
-  tags                                 = each.value.tags
-  source_kms_key_arn                   = each.value.source_kms_key_arn
-  source_code_hash                     = each.value.source_code_hash
-  skip_destroy                         = each.value.skip_destroy
-  s3_object_version                    = each.value.s3_object_version
-  s3_key                               = each.value.s3_key
-  s3_bucket                            = each.value.s3_bucket
-  runtime                              = each.value.runtime
-  reserved_concurrent_executions       = each.value.reserved_concurrent_executions
-  replacement_security_group_ids       = each.value.replacement_security_group_ids
-  replace_security_groups_on_destroy   = each.value.replace_security_groups_on_destroy
-  region                               = each.value.region
-  publish_to                           = each.value.publish_to
-  publish                              = each.value.publish
-  package_type                         = each.value.package_type
-  memory_size                          = each.value.memory_size
-  layers                               = each.value.layers
-  kms_key_arn                          = each.value.kms_key_arn
-  image_uri                            = each.value.image_uri
-  handler                              = each.value.handler
-  filename                             = each.value.filename
-  description                          = each.value.description
-  code_signing_config_arn              = each.value.code_signing_config_arn
-  code_sha256                          = each.value.code_sha256
   architectures                        = each.value.architectures
+  code_sha256                          = each.value.code_sha256
+  code_signing_config_arn              = each.value.code_signing_config_arn
+  description                          = each.value.description
+  filename                             = each.value.filename
+  handler                              = each.value.handler
+  image_uri                            = each.value.image_uri
+  kms_key_arn                          = each.value.kms_key_arn
+  layers                               = each.value.layers
+  memory_size                          = each.value.memory_size
+  package_type                         = each.value.package_type
+  publish                              = each.value.publish
+  publish_to                           = each.value.publish_to
+  region                               = each.value.region
+  replace_security_groups_on_destroy   = each.value.replace_security_groups_on_destroy
+  replacement_security_group_ids       = each.value.replacement_security_group_ids
+  reserved_concurrent_executions       = each.value.reserved_concurrent_executions
+  runtime                              = each.value.runtime
+  s3_bucket                            = each.value.s3_bucket
+  s3_key                               = each.value.s3_key
+  s3_object_version                    = each.value.s3_object_version
+  skip_destroy                         = each.value.skip_destroy
+  source_code_hash                     = each.value.source_code_hash
+  source_kms_key_arn                   = each.value.source_kms_key_arn
+  tags                                 = each.value.tags
+  tags_all                             = each.value.tags_all
   timeout                              = each.value.timeout
   use_resource_timeout_for_propagation = each.value.use_resource_timeout_for_propagation
 
@@ -110,6 +110,15 @@ resource "aws_lambda_function" "lambda_functions" {
     for_each = each.value.tenancy_config != null ? [each.value.tenancy_config] : []
     content {
       tenant_isolation_mode = tenancy_config.value.tenant_isolation_mode
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      update = timeouts.value.update
     }
   }
 
